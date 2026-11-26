@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Мир лошадей</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Georgia, 'Times New Roman', serif;
+    background: linear-gradient(180deg, #87ceeb 0%, #e0f7ff 60%, #c8e6a0 60%, #a5d16a 100%);
+    min-height: 100vh;
+    color: #3a2e1f;
+    padding: 20px;
+  }
+  header {
+    text-align: center;
+    padding: 30px 10px 10px;
+  }
+  header h1 {
+    font-size: 2.6rem;
+    color: #5a3e1b;
+    text-shadow: 2px 2px 0 #fff, 4px 4px 0 rgba(0,0,0,0.1);
+  }
+  header p { font-size: 1.1rem; color: #4a6b2a; margin-top: 8px; font-style: italic; }
+  .card {
+    max-width: 900px;
+    margin: 20px auto;
+    background: rgba(255,255,255,0.85);
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+  }
+  .card h2 {
+    color: #7a4a1e;
+    border-bottom: 3px solid #d9b382;
+    padding-bottom: 8px;
+    margin-bottom: 16px;
+  }
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+  }
+  .fact {
+    background: #fff8ec;
+    border-left: 5px solid #b5793a;
+    border-radius: 10px;
+    padding: 14px;
+    font-size: 0.95rem;
+  }
+  .fact b { color: #7a4a1e; }
+  /* Игровая зона */
+  #gameArea {
+    position: relative;
+    height: 320px;
+    background: linear-gradient(180deg, #bfe6ff 0%, #dff3c8 55%, #9ccc65 55%, #7cb342 100%);
+    border-radius: 12px;
+    overflow: hidden;
+    border: 3px solid #8d6e63;
+    user-select: none;
+  }
+  .cloud {
+    position: absolute;
+    background: #fff;
+    border-radius: 50%;
+    opacity: 0.85;
+  }
+  #horse {
+    position: absolute;
+    bottom: 60px;
+    left: 20px;
+    font-size: 64px;
+    transition: left 0.6s ease-out, transform 0.2s;
+    cursor: pointer;
+    filter: drop-shadow(2px 4px 3px rgba(0,0,0,0.25));
+  }
+  #horse.running { animation: bob 0.3s infinite; }
+  @keyframes bob {
+    0%,100% { transform: translateY(0) scaleX(-1); }
+    50% { transform: translateY(-8px) scaleX(-1); }
+  }
+  #apple {
+    position: absolute;
+    bottom: 40px;
+    right: 30px;
+    font-size: 40px;
+    cursor: pointer;
+    transition: transform 0.15s;
+    animation: float 1.5s ease-in-out infinite;
+  }
+  #apple:hover { transform: scale(1.2); }
+  @keyframes float {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+  #score {
+    position: absolute;
+    top: 10px;
+    right: 14px;
+    background: rgba(255,255,255,0.9);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-weight: bold;
+    color: #5a3e1b;
+    font-size: 1.05rem;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  }
+  #message {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 1.4rem;
+    font-weight: bold;
+    color: #7a4a1e;
+    background: rgba(255,255,255,0.9);
+    padding: 10px 22px;
+    border-radius: 14px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  .controls {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+    align-items: center;
+  }
+  button {
+    font-family: inherit;
+    font-size: 1rem;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 10px;
+    background: #b5793a;
+    color: #fff;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+  }
+  button:hover { background: #8d5a26; }
+  button:active { transform: scale(0.96); }
+  #mood { font-style: italic; color: #4a6b2a; }
+  footer {
+    text-align: center;
+    margin: 30px 0 10px;
+    color: #5a6b3a;
+    font-size: 0.9rem;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🐴 Мир лошадей</h1>
+  <p>Благородные, сильные и умные спутники человека уже тысячи лет</p>
+</header>
+
+<section class="card">
+  <h2>Интересные факты</h2>
+  <div class="facts">
+    <div class="fact"><b>Скорость.</b> Лошадь может развивать скорость до 70 км/ч на коротких дистанциях.</div>
+    <div class="fact"><b>Память.</b> Лошади запоминают дорогу и людей на годы, у них отличная память.</div>
+    <div class="fact"><b>Сон.</b> Лошади спят стоя, но для глубокого сна им нужно лечь.</div>
+    <div class="fact"><b>Зрение.</b> Поле зрения лошади почти 360°, поэтому она видит почти всё вокруг.</div>
+    <div class="fact"><b>Породы.</b> В мире более 300 пород лошадей — от миниатюрных пони до тяжеловозов.</div>
+    <div class="fact"><b>Возраст.</b> Лошади живут в среднем 25–30 лет.</div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Мини-игра: покорми лошадь 🍎</h2>
+  <p style="margin-bottom:12px;">Нажимайте на яблоко — лошадь побежит к нему. Соберите 10 яблок!</p>
+
+  <div id="gameArea">
+    <div id="score">Яблок: 0 / 10</div>
+    <div id="message"></div>
+    <div id="horse">🐎</div>
+    <div id="apple">🍎</div>
+  </div>
+
+  <div class="controls">
+    <button id="petBtn">Погладить лошадь</button>
+    <button id="resetBtn">Начать заново</button>
+    <span id="mood">Лошадь ждёт угощения…</span>
+  </div>
+</section>
+
+<footer>© Мир лошадей — учебный интерактивный сайт</footer>
+
+<script>
+  const gameArea = document.getElementById('gameArea');
+  const horse = document.getElementById('horse');
+  const apple = document.getElementById('apple');
+  const scoreEl = document.getElementById('score');
+  const msgEl = document.getElementById('message');
+  const moodEl = document.getElementById('mood');
+  const petBtn = document.getElementById('petBtn');
+  const resetBtn = document.getElementById('resetBtn');
+
+  let score = 0;
+  const target = 10;
+  let busy = false;
+
+  // Фоновые облака
+  function makeClouds() {
+    for (let i = 0; i < 4; i++) {
+      const c = document.createElement('div');
+      c.className = 'cloud';
+      const w = 60 + Math.random() * 60;
+      c.style.width = w + 'px';
+      c.style.height = (w * 0.5) + 'px';
+      c.style.top = (10 + Math.random() * 80) + 'px';
+      c.style.left = (Math.random() * 80) + '%';
+      gameArea.appendChild(c);
+    }
+  }
+
+  function showMessage(text, color) {
+    msgEl.textContent = text;
+    msgEl.style.color = color || '#7a4a1e';
+    msgEl.style.opacity = 1;
+    clearTimeout(showMessage._t);
+    showMessage._t = setTimeout(() => { msgEl.style.opacity = 0; }, 1200);
+  }
+
+  function moveApple() {
+    const maxLeft = gameArea.clientWidth - 60;
+    const maxBottom = 80;
+    apple.style.left = (20 + Math.random() * (maxLeft - 20)) + 'px';
+    apple.style.right = 'auto';
+    apple.style.bottom = (20 + Math.random() * maxBottom) + 'px';
+  }
+
+  function feed() {
+    if (busy) return;
+    busy = true;
+    apple.style.transform = 'scale(0)';
+    horse.classList.add('running');
+
+    // Лошадь бежит к яблоку
+    const appleRect = apple.getBoundingClientRect();
+    const areaRect = gameArea.getBoundingClientRect();
+    const targetLeft = appleRect.left - areaRect.left - 30;
+    horse.style.left = Math.max(0, targetLeft) + 'px';
+
+    setTimeout(() => {
+      score++;
+      scoreEl.textContent = `Яблок: ${score} / ${target}`;
+      moodEl.textContent = 'Лошадь довольна! 😊';
+      horse.classList.remove('running');
+      apple.style.transform = 'scale(1)';
+      busy = false;
+
+      if (score >= target) {
+        showMessage('🎉 Победа! Лошадь сыта!', '#2e7d32');
+        apple.style.display = 'none';
+        horse.textContent = '🐴';
+      } else {
+        moveApple();
+        horse.style.left = '20px';
+      }
+    }, 650);
+  }
+
+  apple.addEventListener('click', feed);
+
+  horse.addEventListener('click', () => {
+    showMessage('Иго-го! 🐴', '#7a4a1e');
+    horse.style.transform = 'scaleX(-1) scale(1.15)';
+    setTimeout(() => { horse.style.transform = 'scaleX(-1)'; }, 250);
+    moodEl.textContent = 'Лошадь рада вниманию!';
+  });
+
+  petBtn.addEventListener('click', () => {
+    showMessage('Лошадь фыркает от удовольствия ❤️', '#7a4a1e');
+    moodEl.textContent = 'Лошадь счастлива!';
+    horse.style.transform = 'scaleX(-1) scale(1.2)';
+    setTimeout(() => { horse.style.transform = 'scaleX(-1)'; }, 300);
+  });
+
+  resetBtn.addEventListener('click', () => {
+    score = 0;
+    busy = false;
+    scoreEl.textContent = `Яблок: 0 / ${target}`;
+    apple.style.display = 'block';
+    apple.style.transform = 'scale(1)';
+    horse.style.left = '20px';
+    horse.textContent = '🐎';
+    moodEl.textContent = 'Лошадь ждёт угощения…';
+    moveApple();
+  });
+
+  makeClouds();
+  moveApple();
+</script>
+</body>
+</html>
